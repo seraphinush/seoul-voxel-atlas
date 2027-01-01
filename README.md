@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# seoul-voxel-atlas
-=======
 # Seoul Voxel Atlas
 
 Interactive 3D voxel topography map of Seoul with land-use zone filters, 25-Gu district focus, architectural Han River bridges, Hologram mode, and a flat Seoul Metro transit view.
@@ -52,4 +49,3 @@ Drag to orbit, scroll/pinch to zoom, click blocks or district pins to focus, and
 ## Feedback
 
 Please use the Issues tab to report bugs, request features, or share feedback.
->>>>>>> a159332 (Initial commit: Seoul Voxel Atlas)
