@@ -1,0 +1,28 @@
+{
+  "name": "seoul-voxel-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive 3D voxel elevation map of Seoul with land-use zone filters, 25-Gu district focus, flat top-down Metro mode, and hologram mode.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "seoul",
+    "threejs",
+    "voxel",
+    "3d-map",
+    "webgl",
+    "vite"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "input-switch-polyfill": "^1.0.2",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

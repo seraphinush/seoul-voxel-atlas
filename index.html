@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" data-theme="diorama">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SEOUL // VOXEL ATLAS — 3D Elevation &amp; Hologram Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Nanum+Gothic+Coding:wght@400;700&family=Noto+Sans+KR:wght@500;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app-shell">
+      <main class="viewport-stage" aria-label="Interactive 3D voxel elevation map of Seoul">
+        <div id="canvas-mount" class="canvas-mount"></div>
+
+        <div class="blueprint-frame" aria-hidden="true">
+          <div class="bp-grid-bg"></div>
+          <div class="bp-border-outer"></div>
+          <div class="bp-border-inner"></div>
+          <span class="bp-crosshair bp-tl">+</span>
+          <span class="bp-crosshair bp-tr">+</span>
+          <span class="bp-crosshair bp-bl">+</span>
+          <span class="bp-crosshair bp-br">+</span>
+          <div class="bp-vertical-strip">
+            <span>HOLO-TABLE // SEOUL TOPOGRAPHY</span>
+            <span id="bp-scale-label">SCALE 2× HI-RES</span>
+            <span>FREQ 488nm</span>
+          </div>
+        </div>
+
+        <div id="metro-pins" class="metro-pins is-hidden" aria-label="Seoul Metro station marks"></div>
+        <div id="admin-pins" class="admin-pins" aria-label="Seoul district and neighborhood labels"></div>
+        <div id="landmark-pins" class="landmark-pins" aria-label="Seoul landmarks"></div>
+
+        <header class="title-plate">
+          <div class="title-plate__eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="mode-stamp">DIORAMA LAB · 37.5665°N 126.9780°E</span>
+          </div>
+          <h1>SEOUL VOXEL ATLAS</h1>
+          <p class="title-plate__sub">
+            DRAG TO SPIN · SCROLL TO ZOOM · CLICK BLOCK TO INSPECT
+          </p>
+        </header>
+
+        <button
+          type="button"
+          id="compass-widget"
+          class="compass-widget"
+          title="Click to align North-Up (000° N)"
+          aria-label="Compass heading — click to snap North-Up"
+        >
+          <span class="compass-dial" aria-hidden="true">
+            <svg viewBox="0 0 88 88" class="compass-svg" focusable="false">
+              <circle
+                cx="44"
+                cy="44"
+                r="40"
+                class="compass-spin-arc"
+                id="compass-spin-arc"
+              />
+              <circle cx="44" cy="44" r="35" class="compass-bezel" />
+              <g id="compass-rose-group" class="compass-rose-group">
+                <line x1="44" y1="10" x2="44" y2="15" class="compass-tick compass-tick--major" />
+                <line x1="78" y1="44" x2="73" y2="44" class="compass-tick compass-tick--major" />
+                <line x1="44" y1="78" x2="44" y2="73" class="compass-tick compass-tick--major" />
+                <line x1="10" y1="44" x2="15" y2="44" class="compass-tick compass-tick--major" />
+                <line x1="68" y1="20" x2="64.5" y2="23.5" class="compass-tick" />
+                <line x1="68" y1="68" x2="64.5" y2="64.5" class="compass-tick" />
+                <line x1="20" y1="68" x2="23.5" y2="64.5" class="compass-tick" />
+                <line x1="20" y1="20" x2="23.5" y2="23.5" class="compass-tick" />
+                <text x="44" y="23" text-anchor="middle" class="compass-cardinal compass-cardinal--n">N</text>
+                <text x="67" y="47" text-anchor="middle" class="compass-cardinal">E</text>
+                <text x="44" y="70" text-anchor="middle" class="compass-cardinal">S</text>
+                <text x="21" y="47" text-anchor="middle" class="compass-cardinal">W</text>
+              </g>
+              <g id="compass-needle-group" class="compass-needle-group">
+                <polygon points="44,24 48.5,44 44,41 39.5,44" class="compass-needle-n" />
+                <polygon points="44,64 48.5,44 44,47 39.5,44" class="compass-needle-s" />
+                <circle cx="44" cy="44" r="3.4" class="compass-pivot" />
+              </g>
+            </svg>
+          </span>
+          <span class="compass-readout" id="compass-readout">040° NE</span>
+        </button>
+
+        <section class="inspector-card" aria-live="polite" aria-label="Selected Seoul block telemetry">
+          <div class="inspector-card__header">
+            <span class="inspector-badge" id="insp-zone-badge">GREEN</span>
+            <span class="inspector-coords" id="insp-coords">GRID X:64 Z:55</span>
+          </div>
+          <h2 class="inspector-district" id="insp-district">중구 명동 · JUNG-GU</h2>
+          <div class="inspector-subrow">
+            <span class="inspector-dong" id="insp-dong">DONG: MYEONG-DONG (명동)</span>
+            <span class="inspector-subway" id="insp-subway">METRO: 4호선 · 명동</span>
+          </div>
+          <div class="inspector-metrics">
+            <div class="metric-box">
+              <span class="metric-label">ELEV (MSL)</span>
+              <span class="metric-val" id="insp-total">262m</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">RELIEF</span>
+              <span class="metric-val" id="insp-terrain">HILL</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">LAND USE</span>
+              <span class="metric-val" id="insp-struct">GREEN</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">BLOCKS</span>
+              <span class="metric-val" id="insp-blocks">11 BLK</span>
+            </div>
+          </div>
+          <p class="inspector-note" id="insp-note">
+            HEART OF SEOUL. APPROXIMATELY 4 MILLION PADLOCKS.
+          </p>
+        </section>
+
+        <button
+          type="button"
+          id="hud-toggle-btn"
+          class="hud-toggle-btn"
+          aria-expanded="true"
+          aria-controls="hud-panel"
+          aria-label="Toggle control HUD panel"
+        >
+          <span aria-hidden="true">≡</span> HUD
+        </button>
+      </main>
+
+      <aside id="hud-panel" class="hud-panel" aria-label="Map filters and elevation controls">
+        <div class="hud-scroll">
+          <div class="hud-header">
+            <div>
+              <p class="hud-kicker">FIELD CONTROL HUD</p>
+              <h2 class="hud-title">MODEL LAB // 25 GU</h2>
+            </div>
+            <span class="hud-chip" id="voxel-count-chip">0 BLKS</span>
+          </div>
+
+          <section class="hud-card hud-card--blueprint">
+            <label class="switch-row" for="blueprint-switch">
+              <span class="switch-copy">
+                <span class="switch-title-row">
+                  <span class="switch-title">HOLOGRAM MODE</span>
+                  <kbd class="keycap" data-key="h" title="Hotkey: H">H</kbd>
+                </span>
+                <span class="switch-desc">VOLUMETRIC PROJECTION + SCANLINES</span>
+              </span>
+              <input id="blueprint-switch" type="checkbox" switch aria-keyshortcuts="h" />
+            </label>
+          </section>
+
+          <section class="hud-card hud-card--metro" id="metro-mode-card">
+            <label class="switch-row" for="metro-switch">
+              <span class="switch-copy">
+                <span class="switch-title-row">
+                  <span class="switch-title">METRO MODE</span>
+                  <kbd class="keycap" data-key="m" title="Hotkey: M">M</kbd>
+                </span>
+                <span class="switch-desc" id="metro-mode-desc">OFF · PURE GEOGRAPHY VIEW</span>
+              </span>
+              <input id="metro-switch" type="checkbox" switch aria-keyshortcuts="m" />
+            </label>
+
+            <div class="metro-drawer is-hidden" id="metro-drawer">
+              <div class="subway-legend" id="subway-legend" aria-label="Filter Seoul Metro lines"></div>
+            </div>
+          </section>
+
+          <section class="hud-card">
+            <div class="section-head">
+              <h3>ZONE FILTERS</h3>
+              <button type="button" id="reset-zones-btn" class="mini-btn">ALL ON</button>
+            </div>
+            <div id="zone-filter-list" class="zone-list"></div>
+          </section>
+
+          <section class="hud-card">
+            <div class="section-head">
+              <h3>ADMIN ZONES + GU BORDERS</h3>
+              <kbd class="keycap" data-key="g" title="Hotkey: G cycles OFF / GU / DONG">G</kbd>
+            </div>
+            <div class="seg-group" role="group" aria-label="Administrative zone labels">
+              <button type="button" class="seg-btn" data-admin="off" aria-pressed="false">OFF</button>
+              <button type="button" class="seg-btn is-active" data-admin="gu" aria-pressed="true">25 GU</button>
+              <button type="button" class="seg-btn" data-admin="dong" aria-pressed="false">81 DONG</button>
+            </div>
+          </section>
+
+          <section class="hud-card">
+            <div class="section-head">
+              <h3>TOPOGRAPHY LAB</h3>
+              <button type="button" id="reset-sliders-btn" class="mini-btn">RESET</button>
+            </div>
+
+            <div class="seg-block">
+              <span class="seg-label-row">
+                <span class="seg-label">CUBE DENSITY &amp; DETAIL</span>
+                <span class="shortcut-hint" id="density-grid-tag">160×140</span>
+              </span>
+              <div class="seg-group seg-group--5" role="group" aria-label="Voxel cube density">
+                <button type="button" class="seg-btn" data-density="1x" aria-pressed="false" title="1× Classic (128×112)">1×</button>
+                <button type="button" class="seg-btn is-active" data-density="2x" aria-pressed="true" title="2× Hi-Res (160×140)">2×</button>
+                <button type="button" class="seg-btn" data-density="3x" aria-pressed="false" title="3× Ultra (192×168)">3×</button>
+                <button type="button" class="seg-btn" data-density="4x" aria-pressed="false" title="4× Mega (222×194)">4×</button>
+                <button type="button" class="seg-btn" data-density="5x" aria-pressed="false" title="5× Hyper (252×220)">5×</button>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="elev-scale-slider">ELEVATION SCALE</label>
+                <output id="elev-scale-val" for="elev-scale-slider">1.00x</output>
+              </div>
+              <input
+                type="range"
+                id="elev-scale-slider"
+                min="0.4"
+                max="2"
+                step="0.05"
+                value="1.0"
+                aria-valuetext="1.00 times elevation height"
+              />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="cut-level-slider">SLICE / CUT-PLANE</label>
+                <output id="cut-level-val" for="cut-level-slider">MAX (100%)</output>
+              </div>
+              <input
+                type="range"
+                id="cut-level-slider"
+                min="10"
+                max="100"
+                step="5"
+                value="100"
+                aria-valuetext="Full height, 100 percent"
+              />
+            </div>
+          </section>
+
+          <section class="hud-card">
+            <div class="section-head">
+              <h3>CAMERA DECK</h3>
+              <span class="head-right">
+                <span class="shortcut-hint">RESET</span>
+                <kbd class="keycap keycap--wide" data-key=" " title="Hotkey: Space resets camera to Aerial">SPACE</kbd>
+              </span>
+            </div>
+
+            <div class="preset-grid" role="group" aria-label="Camera angle presets">
+              <button type="button" class="preset-btn is-active" data-preset="aerial">AERIAL</button>
+              <button type="button" class="preset-btn" data-preset="namsan">NAMSAN</button>
+              <button type="button" class="preset-btn" data-preset="gangnam">GANGNAM</button>
+              <button type="button" class="preset-btn" data-preset="han">HAN RIVER</button>
+              <button type="button" class="preset-btn" data-preset="topdown">TOP-DOWN</button>
+            </div>
+
+            <div class="toggle-stack">
+              <label class="switch-row switch-row--compact" for="autospin-switch">
+                <span class="switch-title-row">
+                  <span class="switch-title">AUTO-SPIN TURNTABLE</span>
+                  <kbd class="keycap" data-key="r" title="Hotkey: R">R</kbd>
+                </span>
+                <input id="autospin-switch" type="checkbox" switch aria-keyshortcuts="r" />
+              </label>
+
+              <label class="switch-row switch-row--compact" for="pins-switch">
+                <span class="switch-title-row">
+                  <span class="switch-title">LANDMARK CALLOUTS</span>
+                  <kbd class="keycap" data-key="l" title="Hotkey: L">L</kbd>
+                </span>
+                <input id="pins-switch" type="checkbox" switch checked aria-keyshortcuts="l" />
+              </label>
+
+              <label class="switch-row switch-row--compact" for="stations-switch">
+                <span class="switch-title-row">
+                  <span class="switch-title">METRO STATIONS</span>
+                  <kbd class="keycap" data-key="s" title="Hotkey: S">S</kbd>
+                </span>
+                <input id="stations-switch" type="checkbox" switch aria-keyshortcuts="s" />
+              </label>
+            </div>
+          </section>
+
+          <footer class="hud-footer">
+            <span id="hud-grid-footer">SEOUL METRO · 160×140 (2× HI-RES)</span>
+            <span id="hud-theme-code">MODE: BEIGE-DIORAMA // GEOGRAPHY</span>
+          </footer>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
